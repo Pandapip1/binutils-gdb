@@ -2044,6 +2044,21 @@ _bfd_elf_add_default_symbol (bfd *abfd,
   if (skip)
     goto nondefault;
 
+  if (override)
+    {
+      struct elf_link_hash_entry *ht = hi;
+
+      while (ht->root.type == bfd_link_hash_indirect
+	     || ht->root.type == bfd_link_hash_warning)
+	ht = (struct elf_link_hash_entry *) ht->root.u.i.link;
+
+      /* SHORTNAME is already defined by an earlier shared library.
+	 That definition satisfies references to SHORTNAME, but NAME
+	 is a different symbol and must not be redirected to it.  */
+      if (!ht->def_regular && ht->def_dynamic)
+	goto nondefault;
+    }
+
   if (hi->def_regular || ELF_COMMON_DEF_P (hi))
     {
       /* If the undecorated symbol will have a version added by a
